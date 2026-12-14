@@ -82,6 +82,12 @@ class TrainingResponse(BaseModel):
     has_document: bool = False
     document_viewable: bool = False
     video_link: Optional[str] = None
+    status: str = "verified"            # submitted (by the site), verified, or returned (sent back to the site)
+    verified_at: Optional[datetime] = None
+    review_note: Optional[str] = None
+    recorded_by_name: Optional[str] = None
+    recorded_by_site: bool = False      # recorded by the site's own manager rather than the SHE team
+    verified_by_name: Optional[str] = None
 
     class Config:
         from_attributes = True

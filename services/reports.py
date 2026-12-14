@@ -212,7 +212,8 @@ def compliance_report(db: Session, site_id: Optional[int]) -> dict:
 
     trainings: dict = {}
     for sid, trained, total in db.query(Training.site_id, Training.trained_employees,
-                                        Training.total_employees).filter(Training.site_id.in_(site_ids)):
+                                        Training.total_employees).filter(
+            Training.site_id.in_(site_ids), Training.status != "returned"):  # sent back to the site to fix
         t = trainings.setdefault(sid, [0, 0, 0])
         t[0] += 1
         t[1] += trained or 0

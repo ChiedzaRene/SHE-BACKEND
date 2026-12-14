@@ -273,6 +273,8 @@ def delete_user(
     try:
         # Settings only remember who last changed them; that link is optional, so just clear it
         db.query(AppSetting).filter(AppSetting.updated_by == user.id).update({AppSetting.updated_by: None})
+        db.query(Training).filter(Training.verified_by == user.id).update({Training.verified_by: None},
+                                                                        synchronize_session=False)
         db.query(Notification).filter(Notification.user_id == user.id).delete(synchronize_session=False)
         db.delete(user)
         db.commit()

@@ -147,13 +147,14 @@ def test_she_team_records_a_training_with_its_document(client, auth):
     form = {"site_id": "1", "date": "2026-09-10", "training_module": "Fire fighting", "trainer_name": "Rudo Chikore",
             "personnel": "Tendai Moyo, Farai Moyo, Chipo Dube", "trained_employees": "3", "type": "Fire safety"}
     doc = {"file": ("attendance.pdf", PDF, "application/pdf")}
-    assert client.post("/trainings/record", data=form, files=doc, headers=auth["mgr"]).status_code == 403
+    assert client.post("/trainings/record", data={**form, "site_id": "2"}, files=doc, headers=auth["mgr"]).status_code == 403
     assert client.post("/trainings/record", data=form, headers=auth["she"]).status_code == 422      # document needed
     r = client.post("/trainings/record", data=form, files=doc, headers=auth["she"])
     assert r.status_code == 201, r.text
     t = r.json()
     assert t["has_document"] and t["document_name"] == "attendance.pdf" and t["trainer_name"] == "Rudo Chikore"
     assert t["trained_employees"] == 3 and t["date"].startswith("2026-09-10")
+    assert t["status"] == "verified" and t["verified_by_name"] == "she@x.com" and not t["recorded_by_site"]
     assert client.get(f"/trainings/{t['id']}/document", headers=auth["mgr"]).content == PDF   # the site's manager
     listed = client.get("/trainings/", headers=auth["mgr"]).json()
     assert any(x["id"] == t["id"] and x["document_viewable"] for x in listed)
