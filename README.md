@@ -104,6 +104,14 @@ also require Operations Manager comments.
 the acting user, timestamp, previous stage, new stage, and changed fields. Existing incident list,
 detail, create, update, site, and metrics endpoints remain compatible.
 
+## Site trainings
+
+`POST /trainings/record` is open to site managers for their own site only. Their trainings count straight away but have
+`status = "submitted"` until the SHE team calls `POST /trainings/{id}/review` with `{"decision": "verify"}`, or
+`{"decision": "return", "note": "..."}` to send it back. The site then fixes it with `POST /trainings/{id}/resubmit`
+(multipart, file optional). Trainings the SHE team records are `verified` at once; sent-back ones are left out of the
+training coverage figure. Older trainings are migrated as `verified`.
+
 ## Reports
 
 `GET /reports/{kind}` where kind is `performance` (monthly, per site or all sites), `compliance`,
