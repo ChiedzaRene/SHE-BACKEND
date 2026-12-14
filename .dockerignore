@@ -1,0 +1,17 @@
+.git
+.github
+.env
+.env.*
+!.env.example
+venv/
+.venv/
+__pycache__/
+*.pyc
+*.db
+*.log
+uploads/
+tests/
+.pytest_cache/
+.ruff_cache/
+docker-compose.yml
+.docker.env*
