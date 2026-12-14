@@ -64,6 +64,11 @@ NEW_COLUMNS = {
         ("document_type", "VARCHAR(120)"),
         ("document_size", "INTEGER"),
         ("document", {"postgresql": "BYTEA", "default": "BLOB"}),
+        # trainings a site records itself wait for the SHE team to verify them
+        ("status", "VARCHAR(20) NOT NULL DEFAULT 'verified'"),
+        ("verified_by", "INTEGER"),
+        ("verified_at", {"postgresql": "TIMESTAMP WITH TIME ZONE", "default": "DATETIME"}),
+        ("review_note", "VARCHAR(1000)"),
     ],
     # audit inspections: findings from an audit, by the SHE team or an audit team
     "site_inspections": [

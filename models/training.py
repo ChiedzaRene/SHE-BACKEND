@@ -27,6 +27,12 @@ class Training(Base):
     video_link = Column(String(1000), nullable=True)
     # one training given to several sites at once: a record per site, all sharing this id
     session_id = Column(String(36), nullable=True, index=True)
+    # a training a site records itself is "submitted" until the SHE team verifies it (or sends it back
+    # as "returned" with a note); trainings the SHE team records are "verified" straight away
+    status = Column(String(20), nullable=False, default="verified", server_default="verified")
+    verified_by = Column(Integer, ForeignKey("users.id"), nullable=True)
+    verified_at = Column(DateTime(timezone=True), nullable=True)
+    review_note = Column(String(1000), nullable=True)
 
     site = relationship("Site")
-    trainer = relationship("User")
+    trainer = relationship("User", foreign_keys=[user_id])
