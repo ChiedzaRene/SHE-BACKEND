@@ -34,6 +34,35 @@ python create_user.py --email you@example.com --role super_admin --name "Your Na
 
 Roles: `super_admin`, `admin`, `she_team`, `site_manager` (site managers only see their own site).
 
+## Running with Docker
+
+`docker-compose.yml` runs the whole portal in three containers: **db** (PostgreSQL 16),
+**backend** (this API) and **frontend** (the React app served by nginx, which also forwards
+`/api/*` to the backend, so the browser only talks to one address). Check out the frontend
+repository next to this one:
+
+```
+SHE-BACKEND/    <- this repo, run the commands here
+SHE-FRONTEND/
+```
+
+```bash
+cp .docker.env.example .docker.env     # fill in POSTGRES_PASSWORD and SECRET_KEY
+docker compose --env-file .docker.env up -d --build
+docker compose --env-file .docker.env exec backend \
+    python create_user.py --email you@example.com --role super_admin --name "Your Name"
+# open http://localhost:8080
+```
+
+* Tables are created on first start, as on Render. Data lives in the `db-data` volume and uploaded
+  files in the `uploads` volume, so both survive `docker compose down` (add `-v` to wipe them).
+* Only the frontend port (default 8080, `FRONTEND_PORT`) is published. Uncomment the `ports:` lines in
+  `docker-compose.yml` to reach the API on 8000 or the database on 5432 directly.
+* `.docker.env` holds secrets and is git-ignored. Never commit it.
+* Each repo also builds on its own: `docker build -t she-backend .` here, and
+  `docker build --build-arg REACT_APP_API_URL=https://your-api -t she-frontend .` in SHE-FRONTEND
+  (the nginx config there expects a backend reachable as `backend:8000`).
+
 ## Safety metrics
 
 TRIR and LTIFR are calculated in `services/safety_metrics.py` and nowhere else, per 200,000 hours:

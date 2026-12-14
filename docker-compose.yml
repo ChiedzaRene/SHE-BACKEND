@@ -1,0 +1,70 @@
+# Runs the whole SHE portal locally: Postgres database, FastAPI backend and React frontend.
+#
+# Expects the frontend repository checked out next to this one:
+#   ./SHE-BACKEND   (this repo)
+#   ./SHE-FRONTEND
+#
+# Usage:
+#   cp .docker.env.example .docker.env      # then fill in the secrets
+#   docker compose --env-file .docker.env up -d --build
+#   open http://localhost:8080
+
+name: glow-she
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-she}
+      POSTGRES_USER: ${POSTGRES_USER:-she}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .docker.env}
+      TZ: ${APP_TIMEZONE:-Africa/Harare}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    # Not published on the host; uncomment to connect with a local SQL client
+    # ports:
+    #   - "5432:5432"
+
+  backend:
+    build:
+      context: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-she}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-she}
+      SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY in .docker.env (at least 32 characters)}
+      ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-480}
+      APP_TIMEZONE: ${APP_TIMEZONE:-Africa/Harare}
+      ENABLE_DOCS: ${ENABLE_DOCS:-false}
+      EXTRA_CORS_ORIGINS: ${EXTRA_CORS_ORIGINS:-http://localhost:8080}
+    volumes:
+      - uploads:/app/uploads
+    # The browser reaches the API through the frontend at /api, so it is not published.
+    # Uncomment to call the API directly at http://localhost:8000
+    # ports:
+    #   - "8000:8000"
+
+  frontend:
+    build:
+      context: ../SHE-FRONTEND
+      args:
+        REACT_APP_API_URL: /api
+        REACT_APP_IDLE_MINUTES: ${IDLE_MINUTES:-30}
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "${FRONTEND_PORT:-8080}:8080"
+
+volumes:
+  db-data:
+  uploads:
